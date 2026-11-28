@@ -1,0 +1,87 @@
+# PDF CMYK Tint
+
+A Windows desktop app for previewing a PDF and applying a CMYK color tint. Adjust
+Cyan, Magenta, Yellow, Black, and Opacity with sliders, navigate the page
+preview, and save a tinted copy. The suggested output name includes the selected
+values, for example `document_C0_M25_Y0_K0_Opacity50pct.pdf`. The save
+confirmation includes an **Open file** button.
+Use the left and right arrow buttons beside a slider to decrease or increase
+its value by one percentage point.
+
+Choose a saved tint from the **Preset** dropdown to load it. Use **Save preset...**
+to save the current slider values under a name; choosing an existing name asks
+before replacing it. **Delete preset** removes the selected preset after
+confirmation; at least one preset must remain. Presets are stored in
+`%APPDATA%\PDF CMYK Tint\presets.json`. The initial preset is **Pokemon TCG tint 1**
+with Cyan 19%, Magenta 29%, Yellow 53%, Black 13%, and Opacity 19%.
+
+The preview initially fits the page in the window. Use the `+` and `−` buttons
+to zoom, or hold Ctrl while scrolling the mouse wheel. Scroll normally to move
+vertically, Shift-scroll to move horizontally, and drag the preview to pan.
+**Reset view** returns the page to fit-to-window.
+
+The tint is saved as a transparent vector overlay on the original pages, so
+existing text, vectors, and embedded images are retained rather than flattened
+or recompressed. Original image resolution is preserved. The on-screen preview
+is scaled to fit the window and does not limit saved output quality.
+
+## Run the app
+
+### Standalone executable
+
+Build the executable as described below, then launch:
+
+```text
+dist\PDF CMYK Tint.exe
+```
+
+The executable bundles Python and the app's dependencies; Python does not need
+to be installed on the computer running it.
+
+### Run from Python
+
+Requires Windows, Python 3.15, and the dependencies in `requirements.txt`:
+
+```powershell
+py -3.15 -m pip install -r requirements.txt
+py -3.15 tint.py
+```
+
+Running without arguments opens the desktop window.
+
+### Command-line use
+
+```powershell
+py -3.15 tint.py input.pdf output.pdf --c 0 --m 25 --y 0 --k 0 --opacity 0.5
+```
+
+CMYK values are percentages from `0` to `100`; opacity is from `0.0` to `1.0`.
+Run `py -3.15 tint.py --help` to see all options.
+
+## Build the standalone Windows executable
+
+Install Python 3.15 and make sure the Windows `py` launcher can find it. From
+the project folder, run:
+
+```text
+build.bat
+```
+
+The script installs the packages listed in `build-requirements.txt` and creates
+a single-file, windowed executable at `dist\PDF CMYK Tint.exe`. To run the
+equivalent commands manually:
+
+```powershell
+py -3.15 -m pip install -r build-requirements.txt
+py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --name "PDF CMYK Tint" tint.py
+```
+
+Build the executable on Windows for Windows; PyInstaller builds for the
+platform on which it is run.
+
+## Project files
+
+- `tint.py` — desktop app and command-line entry point.
+- `requirements.txt` — runtime dependencies.
+- `build-requirements.txt` — runtime dependencies plus PyInstaller.
+- `build.bat` — Windows executable build script.

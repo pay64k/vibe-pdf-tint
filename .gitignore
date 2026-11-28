@@ -1,0 +1,17 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# PyInstaller output and generated spec
+/build/
+/dist/
+/PDF CMYK Tint.spec
+
+# Generated tint outputs
+*_C*_M*_Y*_K*_Opacity*pct.pdf
+/color_tinted.pdf
+
+# Local logs
+*.log
