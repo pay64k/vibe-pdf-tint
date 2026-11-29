@@ -14,6 +14,8 @@ before replacing it. **Delete preset** removes the selected preset after
 confirmation; at least one preset must remain. Presets are stored in
 `%APPDATA%\PDF CMYK Tint\presets.json`. The initial preset is **Pokemon TCG tint 1**
 with Cyan 19%, Magenta 29%, Yellow 53%, Black 13%, and Opacity 19%.
+Use **Reset to preset defaults** to restore the selected preset's saved values,
+or **Reset all values to zero** to clear every tint slider.
 
 The preview initially fits the page in the window. Use the `+` and `−` buttons
 to zoom, or hold Ctrl while scrolling the mouse wheel. Scroll normally to move

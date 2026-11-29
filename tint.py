@@ -264,15 +264,27 @@ class TintApp:
             controls, text="Delete preset", command=self.delete_preset
         )
         self.delete_preset_button.grid(row=3, column=0, sticky="ew", pady=(0, 10))
+        self.reset_preset_button = ttk.Button(
+            controls,
+            text="Reset to preset defaults",
+            command=self.reset_to_preset,
+        )
+        self.reset_preset_button.grid(row=4, column=0, sticky="ew", pady=(0, 4))
+        self.reset_zero_button = ttk.Button(
+            controls,
+            text="Reset all values to zero",
+            command=self.reset_all_values,
+        )
+        self.reset_zero_button.grid(row=5, column=0, sticky="ew", pady=(0, 10))
 
         self.slider_widgets = []
         self.slider_arrow_buttons = []
         for row, name in enumerate(("Cyan", "Magenta", "Yellow", "Black", "Opacity")):
             maximum = 100
             label = f"{name} (%)"
-            ttk.Label(controls, text=label).grid(row=row * 2 + 4, column=0, sticky="w")
+            ttk.Label(controls, text=label).grid(row=row * 2 + 6, column=0, sticky="w")
             slider_row = ttk.Frame(controls)
-            slider_row.grid(row=row * 2 + 5, column=0, sticky="ew", pady=(0, 8))
+            slider_row.grid(row=row * 2 + 7, column=0, sticky="ew", pady=(0, 8))
             decrease_button = ttk.Button(
                 slider_row,
                 text="◀",
@@ -304,7 +316,7 @@ class TintApp:
         self.save_button = ttk.Button(
             controls, text="Save tinted PDF...", command=self.save_pdf, state="disabled"
         )
-        self.save_button.grid(row=14, column=0, sticky="ew", pady=(10, 0))
+        self.save_button.grid(row=16, column=0, sticky="ew", pady=(10, 0))
 
         self.status_var = tk.StringVar(value="Choose a PDF to get started.")
         ttk.Label(self.root, textvariable=self.status_var, anchor="w", padding=(10, 4)).pack(
@@ -328,6 +340,14 @@ class TintApp:
         for slider_name, value in preset.items():
             self.slider_vars[slider_name].set(value)
         self.update_delete_preset_button()
+        self.update_preview()
+
+    def reset_to_preset(self):
+        self.load_selected_preset()
+
+    def reset_all_values(self):
+        for variable in self.slider_vars.values():
+            variable.set(0)
         self.update_preview()
 
     def save_preset(self):
@@ -714,6 +734,8 @@ class TintApp:
         self.preset_dropdown.configure(state="readonly" if enabled else "disabled")
         self.save_preset_button.configure(state="normal" if enabled else "disabled")
         self.update_delete_preset_button()
+        self.reset_preset_button.configure(state="normal" if enabled else "disabled")
+        self.reset_zero_button.configure(state="normal" if enabled else "disabled")
         self.save_button.configure(
             state="normal" if enabled and self.input_pdf else "disabled"
         )
