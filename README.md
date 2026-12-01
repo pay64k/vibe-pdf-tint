@@ -16,6 +16,7 @@ confirmation; at least one preset must remain. Presets are stored in
 with Cyan 19%, Magenta 29%, Yellow 53%, Black 13%, and Opacity 19%.
 Use **Reset to preset defaults** to restore the selected preset's saved values,
 or **Reset all values to zero** to clear every tint slider.
+Drag and drop a single PDF anywhere in the app window to open it.
 
 The preview initially fits the page in the window. Use the `+` and `−` buttons
 to zoom, or hold Ctrl while scrolling the mouse wheel. Scroll normally to move
@@ -75,7 +76,7 @@ equivalent commands manually:
 
 ```powershell
 py -3.15 -m pip install -r build-requirements.txt
-py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --name "PDF CMYK Tint" tint.py
+py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --collect-all tkinterdnd2 --name "PDF CMYK Tint" tint.py
 ```
 
 Build the executable on Windows for Windows; PyInstaller builds for the

@@ -9,7 +9,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --name "PDF CMYK Tint" tint.py
+py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --collect-all tkinterdnd2 --name "PDF CMYK Tint" tint.py
 if errorlevel 1 (
     echo Build failed.
     pause

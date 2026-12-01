@@ -12,6 +12,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 
 import pymupdf
 from PIL import Image, ImageTk
+from tkinterdnd2 import DND_FILES, TkinterDnD
 
 
 def cmyk_to_rgb(c, m, y, k):
@@ -111,6 +112,7 @@ class TintApp:
         }
 
         self.build_ui()
+        self.register_drop_targets(self.root)
         self.refresh_preset_dropdown(initial_preset)
         self.root.after(100, self.check_save_result)
 
@@ -323,6 +325,33 @@ class TintApp:
             fill="x"
         )
 
+    def register_drop_targets(self, widget):
+        widget.drop_target_register(DND_FILES)
+        widget.dnd_bind("<<Drop>>", self.on_file_drop)
+        for child in widget.winfo_children():
+            self.register_drop_targets(child)
+
+    def on_file_drop(self, event):
+        paths = self.root.tk.splitlist(event.data)
+        if len(paths) != 1:
+            messagebox.showerror(
+                "Could not open PDF",
+                "Drop one PDF file at a time.",
+                parent=self.root,
+            )
+            return "break"
+
+        filename = Path(paths[0])
+        if filename.suffix.lower() != ".pdf":
+            messagebox.showerror(
+                "Could not open PDF",
+                "The dropped file must be a PDF.",
+                parent=self.root,
+            )
+            return "break"
+        self.open_pdf_file(filename)
+        return "break"
+
     def refresh_preset_dropdown(self, selected_name):
         self.preset_dropdown.configure(values=tuple(self.presets))
         self.preset_var.set(selected_name)
@@ -438,6 +467,9 @@ class TintApp:
         if not filename:
             return
 
+        self.open_pdf_file(filename)
+
+    def open_pdf_file(self, filename):
         try:
             new_doc = pymupdf.open(filename)
             if new_doc.needs_pass:
@@ -782,7 +814,7 @@ def main():
     )
     args = parser.parse_args()
     if args.input_pdf is None and args.output_pdf is None:
-        root = tk.Tk()
+        root = TkinterDnD.Tk()
         TintApp(root)
         root.mainloop()
         return
