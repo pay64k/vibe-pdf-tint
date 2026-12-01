@@ -27,6 +27,10 @@ The tint is saved as a transparent vector overlay on the original pages, so
 existing text, vectors, and embedded images are retained rather than flattened
 or recompressed. Original image resolution is preserved. The on-screen preview
 is scaled to fit the window and does not limit saved output quality.
+By default, the current slider values are printed along the bottom of every
+saved page, with at least 5 mm clearance from the edge. Uncheck **Print slider
+values at page bottom** to omit them, or use `--no-slider-values` in
+command-line mode.
 
 ## Run the app
 
@@ -51,6 +55,10 @@ py -3.15 tint.py
 ```
 
 Running without arguments opens the desktop window.
+
+With [just](https://just.systems/) installed, use `just run` to launch the app
+or `just build` to install build dependencies and create the standalone
+executable.
 
 ### Command-line use
 

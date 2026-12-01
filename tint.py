@@ -47,7 +47,42 @@ DEFAULT_PRESET = {
 }
 
 
-def apply_tint_to_pdf(input_pdf, output_pdf, c=0, m=0, y=0, k=0, opacity=0.25):
+def add_slider_values_footer(page, c, m, y, k, opacity):
+    text = (
+        f"Cyan: {c:g}% | Magenta: {m:g}% | Yellow: {y:g}% | "
+        f"Black: {k:g}% | Opacity: {opacity * 100:g}%"
+    )
+    margin = 5 * 72 / 25.4
+    available_width = max(page.rect.width - 2 * margin, 1)
+    font_size = min(
+        8,
+        available_width
+        * 8
+        / pymupdf.get_text_length(text, fontname="helv", fontsize=8),
+    )
+    bottom = page.rect.y1 - margin
+    footer_rect = pymupdf.Rect(
+        page.rect.x0 + margin,
+        bottom - font_size * 1.75,
+        page.rect.x1 - margin,
+        bottom,
+    )
+    remaining_space = page.insert_textbox(
+        footer_rect,
+        text,
+        fontname="helv",
+        fontsize=font_size,
+        color=(0, 0, 0),
+        align=pymupdf.TEXT_ALIGN_CENTER,
+        overlay=True,
+    )
+    if remaining_space < 0:
+        raise ValueError("The page is too small to print the slider values.")
+
+
+def apply_tint_to_pdf(
+    input_pdf, output_pdf, c=0, m=0, y=0, k=0, opacity=0.25, print_values=True
+):
     if not (0 <= c <= 100 and 0 <= m <= 100 and 0 <= y <= 100 and 0 <= k <= 100):
         raise ValueError("CMYK values must be between 0 and 100.")
     if not (0 <= opacity <= 1):
@@ -74,6 +109,10 @@ def apply_tint_to_pdf(input_pdf, output_pdf, c=0, m=0, y=0, k=0, opacity=0.25):
                     fill_opacity=opacity,
                     overlay=True,
                 )
+
+        if print_values:
+            for page in src_doc:
+                add_slider_values_footer(page, c, m, y, k, opacity)
 
         src_doc.save(output_pdf, garbage=4, deflate=True)
     finally:
@@ -110,6 +149,7 @@ class TintApp:
             name: tk.IntVar(value=value)
             for name, value in self.presets[initial_preset].items()
         }
+        self.print_values_var = tk.BooleanVar(value=True)
 
         self.build_ui()
         self.register_drop_targets(self.root)
@@ -315,10 +355,16 @@ class TintApp:
             self.slider_widgets.append(slider)
             self.slider_arrow_buttons.extend((decrease_button, increase_button))
 
+        self.print_values_checkbox = ttk.Checkbutton(
+            controls,
+            text="Print slider values at page bottom",
+            variable=self.print_values_var,
+        )
+        self.print_values_checkbox.grid(row=16, column=0, sticky="w", pady=(6, 0))
         self.save_button = ttk.Button(
             controls, text="Save tinted PDF...", command=self.save_pdf, state="disabled"
         )
-        self.save_button.grid(row=16, column=0, sticky="ew", pady=(10, 0))
+        self.save_button.grid(row=17, column=0, sticky="ew", pady=(6, 0))
 
         self.status_var = tk.StringVar(value="Choose a PDF to get started.")
         ttk.Label(self.root, textvariable=self.status_var, anchor="w", padding=(10, 4)).pack(
@@ -688,6 +734,7 @@ class TintApp:
             "k": self.slider_vars["Black"].get(),
         }
         settings["opacity"] = self.slider_vars["Opacity"].get() / 100
+        settings["print_values"] = self.print_values_var.get()
         self.saving = True
         self.set_controls_enabled(False)
         self.status_var.set("Saving PDF...")
@@ -768,6 +815,7 @@ class TintApp:
         self.update_delete_preset_button()
         self.reset_preset_button.configure(state="normal" if enabled else "disabled")
         self.reset_zero_button.configure(state="normal" if enabled else "disabled")
+        self.print_values_checkbox.configure(state="normal" if enabled else "disabled")
         self.save_button.configure(
             state="normal" if enabled and self.input_pdf else "disabled"
         )
@@ -812,6 +860,13 @@ def main():
         default=0.25,
         help="Tint strength from 0.0 (none) to 1.0 (full overlay)",
     )
+    parser.add_argument(
+        "--no-slider-values",
+        action="store_false",
+        dest="print_values",
+        help="Do not print slider values at the bottom of each page",
+    )
+    parser.set_defaults(print_values=True)
     args = parser.parse_args()
     if args.input_pdf is None and args.output_pdf is None:
         root = TkinterDnD.Tk()
@@ -829,6 +884,7 @@ def main():
         y=args.y,
         k=args.k,
         opacity=args.opacity,
+        print_values=args.print_values,
     )
 
 
