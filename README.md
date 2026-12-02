@@ -34,16 +34,17 @@ command-line mode.
 
 ## Run the app
 
-### Standalone executable
+### Packaged executable
 
 Build the executable as described below, then launch:
 
 ```text
-dist\PDF CMYK Tint.exe
+dist\PDF CMYK Tint\PDF CMYK Tint.exe
 ```
 
-The executable bundles Python and the app's dependencies; Python does not need
-to be installed on the computer running it.
+The distribution folder bundles Python and the app's dependencies; Python does
+not need to be installed on the computer running it. Keep the folder contents
+together when moving or distributing the app.
 
 ### Run from Python
 
@@ -57,8 +58,7 @@ py -3.15 tint.py
 Running without arguments opens the desktop window.
 
 With [just](https://just.systems/) installed, use `just run` to launch the app
-or `just build` to install build dependencies and create the standalone
-executable.
+or `just build` to install build dependencies and create the packaged app.
 
 ### Command-line use
 
@@ -69,7 +69,7 @@ py -3.15 tint.py input.pdf output.pdf --c 0 --m 25 --y 0 --k 0 --opacity 0.5
 CMYK values are percentages from `0` to `100`; opacity is from `0.0` to `1.0`.
 Run `py -3.15 tint.py --help` to see all options.
 
-## Build the standalone Windows executable
+## Build the packaged Windows app
 
 Install Python 3.15 and make sure the Windows `py` launcher can find it. From
 the project folder, run:
@@ -79,12 +79,13 @@ build.bat
 ```
 
 The script installs the packages listed in `build-requirements.txt` and creates
-a single-file, windowed executable at `dist\PDF CMYK Tint.exe`. To run the
-equivalent commands manually:
+a windowed app folder at `dist\PDF CMYK Tint`. Run
+`dist\PDF CMYK Tint\PDF CMYK Tint.exe` to launch it. To run the equivalent
+commands manually:
 
 ```powershell
 py -3.15 -m pip install -r build-requirements.txt
-py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --collect-all tkinterdnd2 --name "PDF CMYK Tint" tint.py
+py -3.15 -m PyInstaller --clean --noconfirm --onedir --windowed --collect-all tkinterdnd2 --name "PDF CMYK Tint" tint.py
 ```
 
 Build the executable on Windows for Windows; PyInstaller builds for the

@@ -5,4 +5,4 @@ run:
 
 build:
     py -3.15 -m pip install -r build-requirements.txt
-    py -3.15 -m PyInstaller --clean --noconfirm --onefile --windowed --collect-all tkinterdnd2 --name "PDF CMYK Tint" tint.py
+    py -3.15 -m PyInstaller --clean --noconfirm --onedir --windowed --collect-all tkinterdnd2 --name "PDF CMYK Tint" tint.py

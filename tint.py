@@ -759,6 +759,7 @@ class TintApp:
             self.root.after(100, self.check_save_result)
             return
 
+        self.root.after(100, self.check_save_result)
         self.saving = False
         self.set_controls_enabled(True)
         if succeeded:
